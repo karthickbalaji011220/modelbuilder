@@ -1,0 +1,3057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Modal Builder</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --dark-bg: #1f2937;
+            --light-bg: #f8fafc;
+            --card-bg: #ffffff;
+            --border-color: #e5e7eb;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 20px 50px -10px rgba(0, 0, 0, 0.2);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Layout */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background-color: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow);
+            z-index: 100;
+        }
+
+        .logo {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-nav {
+            padding: 20px 0;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-left: 4px solid transparent;
+        }
+
+        .nav-item:hover {
+            background-color: #f3f4f6;
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background-color: #f0f9ff;
+            color: var(--primary-color);
+            border-left-color: var(--primary-color);
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+
+        .theme-selector {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .theme-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-secondary);
+        }
+
+        .theme-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .theme-option {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: var(--transition);
+        }
+
+        .theme-option:hover {
+            transform: scale(1.1);
+        }
+
+        .theme-option.active {
+            border-color: var(--text-primary);
+            transform: scale(1.1);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .top-bar {
+            padding: 20px 30px;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary {
+            background-color: var(--light-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #e5e7eb;
+        }
+
+        /* Page Content */
+        .page-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .stat-title {
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .action-card {
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-color);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .action-icon {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+            color: var(--primary-color);
+        }
+
+        .action-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .action-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Modal Builder */
+        .builder-container {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 24px;
+            height: calc(100vh - 160px);
+        }
+
+        .builder-sidebar {
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .color-picker {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .color-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: var(--transition);
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+
+        .color-option.active {
+            border-color: var(--text-primary);
+            transform: scale(1.1);
+        }
+
+        .animation-select {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .animation-option {
+            padding: 10px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .animation-option:hover {
+            border-color: var(--primary-color);
+            background-color: #f0f9ff;
+        }
+
+        .animation-option.active {
+            border-color: var(--primary-color);
+            background-color: #f0f9ff;
+            color: var(--primary-color);
+        }
+
+        .size-slider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .slider-value {
+            min-width: 40px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .range-slider {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border-color);
+            outline: none;
+        }
+
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .builder-preview {
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .preview-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .preview-area {
+            flex: 1;
+            background: repeating-linear-gradient(
+                45deg,
+                #f8fafc,
+                #f8fafc 10px,
+                #ffffff 10px,
+                #ffffff 20px
+            );
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .preview-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 24px;
+            justify-content: center;
+        }
+
+        /* Gallery */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .modal-card {
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+
+        .modal-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-color);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-card-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .modal-card-preview {
+            height: 150px;
+            background-color: #f3f4f6;
+            border-radius: var(--radius-sm);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .modal-card-preview-content {
+            width: 80%;
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .modal-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .badge-success {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-warning {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        /* Settings */
+        .settings-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .settings-section {
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .settings-item:last-child {
+            border-bottom: none;
+        }
+
+        .settings-info h4 {
+            margin-bottom: 5px;
+        }
+
+        .settings-info p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: var(--transition);
+            border-radius: 34px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: var(--transition);
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: var(--primary-color);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(30px);
+        }
+
+        /* Custom Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-container {
+            position: absolute;
+            background-color: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            min-width: 300px;
+            min-height: 200px;
+            resize: both;
+            overflow: auto;
+        }
+
+        .modal-container.draggable {
+            cursor: move;
+        }
+
+        .modal-container.resizable {
+            resize: both;
+            overflow: auto;
+        }
+
+        .modal-header {
+            padding: 20px;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: move;
+            user-select: none;
+        }
+
+        .modal-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-body {
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .modal-footer {
+            padding: 16px 20px;
+            background-color: #f8fafc;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .resize-handle {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 20px;
+            height: 20px;
+            cursor: nwse-resize;
+            background: linear-gradient(135deg, transparent 50%, var(--primary-color) 50%);
+            border-radius: 0 0 var(--radius) 0;
+        }
+
+        /* Animation Classes */
+        .modal-container.fade-in {
+            animation: fadeInScale 0.3s ease;
+        }
+
+        .modal-container.slide-in {
+            animation: slideIn 0.3s ease;
+        }
+
+        .modal-container.zoom-in {
+            animation: zoomIn 0.3s ease;
+        }
+
+        .modal-container.bounce-in {
+            animation: bounceIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .modal-container.flip-in {
+            animation: flipIn 0.6s ease;
+        }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-100px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: scale(0.3); }
+            50% { opacity: 1; transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes flipIn {
+            0% { transform: perspective(400px) rotateY(90deg); opacity: 0; }
+            40% { transform: perspective(400px) rotateY(-10deg); }
+            70% { transform: perspective(400px) rotateY(10deg); }
+            100% { transform: perspective(400px) rotateY(0deg); opacity: 1; }
+        }
+
+        /* Theme Variants */
+        .modal-container.theme-dark {
+            background-color: var(--dark-bg);
+            color: white;
+        }
+
+        .modal-container.theme-dark .modal-header {
+            background-color: #374151;
+        }
+
+        .modal-container.theme-dark .modal-footer {
+            background-color: #1f2937;
+            border-color: #374151;
+        }
+
+        .modal-container.theme-success {
+            border: 2px solid var(--secondary-color);
+        }
+
+        .modal-container.theme-success .modal-header {
+            background-color: var(--secondary-color);
+        }
+
+        .modal-container.theme-warning {
+            border: 2px solid var(--warning-color);
+        }
+
+        .modal-container.theme-warning .modal-header {
+            background-color: var(--warning-color);
+        }
+
+        .modal-container.theme-danger {
+            border: 2px solid var(--danger-color);
+        }
+
+        .modal-container.theme-danger .modal-header {
+            background-color: var(--danger-color);
+        }
+
+        .modal-container.theme-glass {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Modal Sizes */
+        .modal-container.size-small {
+            width: 400px;
+        }
+
+        .modal-container.size-medium {
+            width: 600px;
+        }
+
+        .modal-container.size-large {
+            width: 800px;
+        }
+
+        .modal-container.size-fullscreen {
+            width: 90vw;
+            height: 90vh;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .builder-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .builder-sidebar {
+                order: 2;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Code Export */
+        .code-container {
+            background-color: #1e1e1e;
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-top: 30px;
+            color: #d4d4d4;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .code-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .code-content {
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .code-keyword {
+            color: #569cd6;
+        }
+
+        .code-string {
+            color: #ce9178;
+        }
+
+        .code-comment {
+            color: #6a9955;
+        }
+
+        .code-function {
+            color: #dcdcaa;
+        }
+
+        .code-tag {
+            color: #808080;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <i class="fas fa-cube"></i>
+                <h1>ModalBuilder</h1>
+            </div>
+            
+            <div class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-page="builder">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Modal Builder</span>
+                </a>
+                <a href="#" class="nav-item" data-page="gallery">
+                    <i class="fas fa-images"></i>
+                    <span>Modal Gallery</span>
+                </a>
+                <a href="#" class="nav-item" data-page="templates">
+                    <i class="fas fa-layer-group"></i>
+                    <span>Templates</span>
+                </a>
+                <a href="#" class="nav-item" data-page="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </div>
+            
+            <div class="theme-selector">
+                <div class="theme-title">Theme Color</div>
+                <div class="theme-options">
+                    <div class="theme-option active" style="background-color: #6366f1;" data-theme="default"></div>
+                    <div class="theme-option" style="background-color: #10b981;" data-theme="green"></div>
+                    <div class="theme-option" style="background-color: #f59e0b;" data-theme="orange"></div>
+                    <div class="theme-option" style="background-color: #ef4444;" data-theme="red"></div>
+                    <div class="theme-option" style="background-color: #8b5cf6;" data-theme="purple"></div>
+                    <div class="theme-option" style="background-color: #06b6d4;" data-theme="cyan"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-bar">
+                <div class="page-title">Dashboard</div>
+                <div class="actions">
+                    <button class="btn btn-secondary" id="exportBtn">
+                        <i class="fas fa-download"></i>
+                        <span>Export</span>
+                    </button>
+                    <button class="btn btn-primary" id="newModalBtn">
+                        <i class="fas fa-plus"></i>
+                        <span>New Modal</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="page-content">
+                <!-- Dashboard Page -->
+                <div class="page active" id="dashboardPage">
+                    <div class="dashboard-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div>
+                                    <div class="stat-number" id="totalModals">12</div>
+                                    <div class="stat-title">Total Modals</div>
+                                </div>
+                                <div class="stat-icon" style="background-color: #e0f2fe; color: #0369a1;">
+                                    <i class="fas fa-cube"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div>
+                                    <div class="stat-number" id="activeModals">3</div>
+                                    <div class="stat-title">Active Modals</div>
+                                </div>
+                                <div class="stat-icon" style="background-color: #dcfce7; color: #166534;">
+                                    <i class="fas fa-play-circle"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div>
+                                    <div class="stat-number" id="templatesCount">8</div>
+                                    <div class="stat-title">Templates</div>
+                                </div>
+                                <div class="stat-icon" style="background-color: #fef3c7; color: #92400e;">
+                                    <i class="fas fa-layer-group"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div>
+                                    <div class="stat-number" id="animationsCount">6</div>
+                                    <div class="stat-title">Animations</div>
+                                </div>
+                                <div class="stat-icon" style="background-color: #e0e7ff; color: #4f46e5;">
+                                    <i class="fas fa-bolt"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="quick-actions">
+                        <div class="action-card" data-action="builder">
+                            <div class="action-icon">
+                                <i class="fas fa-plus-circle"></i>
+                            </div>
+                            <div class="action-title">Create New Modal</div>
+                            <div class="action-desc">Build a custom modal with advanced options</div>
+                        </div>
+                        
+                        <div class="action-card" data-action="gallery">
+                            <div class="action-icon">
+                                <i class="fas fa-images"></i>
+                            </div>
+                            <div class="action-title">Browse Gallery</div>
+                            <div class="action-desc">Explore pre-made modal templates</div>
+                        </div>
+                        
+                        <div class="action-card" data-action="templates">
+                            <div class="action-icon">
+                                <i class="fas fa-layer-group"></i>
+                            </div>
+                            <div class="action-title">Manage Templates</div>
+                            <div class="action-desc">Save and organize your modal templates</div>
+                        </div>
+                        
+                        <div class="action-card" data-action="export">
+                            <div class="action-icon">
+                                <i class="fas fa-code"></i>
+                            </div>
+                            <div class="action-title">Export Code</div>
+                            <div class="action-desc">Generate HTML/CSS/JS for your modals</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Modal Builder Page -->
+                <div class="page" id="builderPage">
+                    <div class="builder-container">
+                        <!-- Controls Sidebar -->
+                        <div class="builder-sidebar">
+                            <div class="sidebar-section">
+                                <h3 class="section-title">Content</h3>
+                                
+                                <div class="form-group">
+                                    <label for="modalTitle">Modal Title</label>
+                                    <input type="text" class="form-control" id="modalTitle" value="Welcome Modal" placeholder="Enter modal title">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="modalContent">Modal Content</label>
+                                    <textarea class="form-control" id="modalContent" rows="4" placeholder="Enter modal content">This is a custom modal created with ModalBuilder. You can drag, resize, and customize this modal to fit your needs.</textarea>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="buttonText">Button Text</label>
+                                    <input type="text" class="form-control" id="buttonText" value="Continue" placeholder="Button text">
+                                </div>
+                            </div>
+                            
+                            <div class="sidebar-section">
+                                <h3 class="section-title">Appearance</h3>
+                                
+                                <div class="form-group">
+                                    <label>Theme</label>
+                                    <div class="color-picker">
+                                        <div class="color-option active" style="background-color: #6366f1;" data-color="primary"></div>
+                                        <div class="color-option" style="background-color: #10b981;" data-color="success"></div>
+                                        <div class="color-option" style="background-color: #f59e0b;" data-color="warning"></div>
+                                        <div class="color-option" style="background-color: #ef4444;" data-color="danger"></div>
+                                        <div class="color-option" style="background-color: #1f2937;" data-color="dark"></div>
+                                        <div class="color-option" style="background: rgba(255, 255, 255, 0.8); border: 1px solid #ccc;" data-color="glass"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="modalSize">Modal Size</label>
+                                    <select class="form-control" id="modalSize">
+                                        <option value="small">Small (400px)</option>
+                                        <option value="medium" selected>Medium (600px)</option>
+                                        <option value="large">Large (800px)</option>
+                                        <option value="fullscreen">Fullscreen</option>
+                                        <option value="custom">Custom Size</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group" id="customSizeGroup" style="display: none;">
+                                    <div class="size-slider">
+                                        <span>Width:</span>
+                                        <input type="range" class="range-slider" id="widthSlider" min="300" max="1200" value="600">
+                                        <span class="slider-value" id="widthValue">600px</span>
+                                    </div>
+                                    <div class="size-slider">
+                                        <span>Height:</span>
+                                        <input type="range" class="range-slider" id="heightSlider" min="200" max="800" value="400">
+                                        <span class="slider-value" id="heightValue">400px</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="sidebar-section">
+                                <h3 class="section-title">Behavior</h3>
+                                
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="draggable" checked>
+                                    <label for="draggable">Draggable</label>
+                                </div>
+                                
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="resizable" checked>
+                                    <label for="resizable">Resizable</label>
+                                </div>
+                                
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="overlayClose">
+                                    <label for="overlayClose">Close on overlay click</label>
+                                </div>
+                                
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="escClose" checked>
+                                    <label for="escClose">Close on ESC key</label>
+                                </div>
+                                
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="showFooter" checked>
+                                    <label for="showFooter">Show footer buttons</label>
+                                </div>
+                            </div>
+                            
+                            <div class="sidebar-section">
+                                <h3 class="section-title">Animation</h3>
+                                
+                                <div class="animation-select">
+                                    <div class="animation-option active" data-animation="fade-in">Fade In</div>
+                                    <div class="animation-option" data-animation="slide-in">Slide In</div>
+                                    <div class="animation-option" data-animation="zoom-in">Zoom In</div>
+                                    <div class="animation-option" data-animation="bounce-in">Bounce In</div>
+                                    <div class="animation-option" data-animation="flip-in">Flip In</div>
+                                    <div class="animation-option" data-animation="none">No Animation</div>
+                                </div>
+                            </div>
+                            
+                            <div class="sidebar-section">
+                                <h3 class="section-title">Actions</h3>
+                                
+                                <button class="btn btn-primary" id="previewModal" style="width: 100%; margin-bottom: 10px;">
+                                    <i class="fas fa-eye"></i>
+                                    <span>Preview Modal</span>
+                                </button>
+                                
+                                <button class="btn btn-secondary" id="saveTemplate" style="width: 100%; margin-bottom: 10px;">
+                                    <i class="fas fa-save"></i>
+                                    <span>Save as Template</span>
+                                </button>
+                                
+                                <button class="btn btn-secondary" id="exportCode" style="width: 100%;">
+                                    <i class="fas fa-code"></i>
+                                    <span>Export Code</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Preview Area -->
+                        <div class="builder-preview">
+                            <div class="preview-header">
+                                <div class="preview-title">Live Preview</div>
+                                <div style="font-size: 0.9rem; color: var(--text-secondary);">
+                                    <i class="fas fa-info-circle"></i>
+                                    <span>Drag and resize the modal in preview</span>
+                                </div>
+                            </div>
+                            
+                            <div class="preview-area" id="previewArea">
+                                <div class="modal-container size-medium" id="previewModal">
+                                    <div class="modal-header">
+                                        <div class="modal-title">Welcome Modal</div>
+                                        <button class="modal-close">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p>This is a custom modal created with ModalBuilder. You can drag, resize, and customize this modal to fit your needs.</p>
+                                        <p style="margin-top: 15px;">Try dragging the header or resizing from the bottom-right corner.</p>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button class="btn btn-secondary" style="font-size: 0.9rem;">Cancel</button>
+                                        <button class="btn btn-primary" style="font-size: 0.9rem;">Continue</button>
+                                    </div>
+                                    <div class="resize-handle"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="preview-actions">
+                                <button class="btn btn-secondary" id="resetPreview">
+                                    <i class="fas fa-redo"></i>
+                                    <span>Reset Position</span>
+                                </button>
+                                <button class="btn btn-primary" id="testModal">
+                                    <i class="fas fa-play"></i>
+                                    <span>Test in Full View</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Gallery Page -->
+                <div class="page" id="galleryPage">
+                    <div style="margin-bottom: 24px;">
+                        <h2 style="font-size: 1.5rem; margin-bottom: 8px;">Modal Gallery</h2>
+                        <p style="color: var(--text-secondary);">Browse and use pre-designed modal templates</p>
+                    </div>
+                    
+                    <div class="gallery-grid" id="modalGallery">
+                        <!-- Modal cards will be dynamically added -->
+                    </div>
+                </div>
+                
+                <!-- Templates Page -->
+                <div class="page" id="templatesPage">
+                    <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h2 style="font-size: 1.5rem; margin-bottom: 8px;">Saved Templates</h2>
+                            <p style="color: var(--text-secondary);">Manage your saved modal templates</p>
+                        </div>
+                        <button class="btn btn-primary" id="createTemplate">
+                            <i class="fas fa-plus"></i>
+                            <span>New Template</span>
+                        </button>
+                    </div>
+                    
+                    <div class="gallery-grid" id="templatesGrid">
+                        <!-- Template cards will be dynamically added -->
+                    </div>
+                </div>
+                
+                <!-- Settings Page -->
+                <div class="page" id="settingsPage">
+                    <div class="settings-container">
+                        <h2 style="font-size: 1.8rem; margin-bottom: 24px;">Settings</h2>
+                        
+                        <div class="settings-section">
+                            <h3 class="section-title">General Settings</h3>
+                            
+                            <div class="settings-item">
+                                <div class="settings-info">
+                                    <h4>Auto-save Changes</h4>
+                                    <p>Automatically save changes while building modals</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="autoSave" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="settings-item">
+                                <div class="settings-info">
+                                    <h4>Default Animation</h4>
+                                    <p>Set default animation for new modals</p>
+                                </div>
+                                <select class="form-control" style="width: 150px;">
+                                    <option>Fade In</option>
+                                    <option>Slide In</option>
+                                    <option>Zoom In</option>
+                                </select>
+                            </div>
+                            
+                            <div class="settings-item">
+                                <div class="settings-info">
+                                    <h4>Default Theme</h4>
+                                    <p>Set default theme for new modals</p>
+                                </div>
+                                <div class="color-picker">
+                                    <div class="color-option active" style="background-color: #6366f1;"></div>
+                                    <div class="color-option" style="background-color: #10b981;"></div>
+                                    <div class="color-option" style="background-color: #f59e0b;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-section">
+                            <h3 class="section-title">Export Settings</h3>
+                            
+                            <div class="settings-item">
+                                <div class="settings-info">
+                                    <h4>Include Comments</h4>
+                                    <p>Add helpful comments to exported code</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="includeComments" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="settings-item">
+                                <div class="settings-info">
+                                    <h4>Minify Code</h4>
+                                    <p>Minify HTML, CSS and JavaScript on export</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="minifyCode">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="settings-item">
+                                <div class="settings-info">
+                                    <h4>Export Format</h4>
+                                    <p>Choose format for exported code</p>
+                                </div>
+                                <select class="form-control" style="width: 150px;">
+                                    <option>HTML + CSS + JS</option>
+                                    <option>React Component</option>
+                                    <option>Vue Component</option>
+                                    <option>Angular Component</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-section">
+                            <h3 class="section-title">Advanced</h3>
+                            
+                            <div class="settings-item">
+                                <div class="settings-info">
+                                    <h4>Enable Debug Mode</h4>
+                                    <p>Show debug information for modal interactions</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="debugMode">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="settings-item">
+                                <div class="settings-info">
+                                    <h4>Performance Mode</h4>
+                                    <p>Optimize for better performance with many modals</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="performanceMode" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="settings-item">
+                                <div class="settings-info">
+                                    <h4>Reset All Settings</h4>
+                                    <p>Reset all settings to default values</p>
+                                </div>
+                                <button class="btn btn-secondary">
+                                    <i class="fas fa-redo"></i>
+                                    <span>Reset</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal Overlay for Testing -->
+    <div class="modal-overlay" id="testOverlay">
+        <!-- Modal will be inserted here -->
+    </div>
+    
+    <!-- Code Export Modal -->
+    <div class="modal-overlay" id="codeOverlay">
+        <div class="modal-container size-large" style="max-width: 800px;">
+            <div class="modal-header">
+                <div class="modal-title">Export Code</div>
+                <button class="modal-close" id="closeCodeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="code-container">
+                    <div class="code-header">
+                        <div class="code-title">HTML Code</div>
+                        <button class="btn btn-secondary" id="copyHtml" style="padding: 5px 10px; font-size: 0.8rem;">
+                            <i class="fas fa-copy"></i>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+                    <pre class="code-content" id="htmlCode"><!-- HTML code will be inserted here --></pre>
+                </div>
+                
+                <div class="code-container">
+                    <div class="code-header">
+                        <div class="code-title">CSS Code</div>
+                        <button class="btn btn-secondary" id="copyCss" style="padding: 5px 10px; font-size: 0.8rem;">
+                            <i class="fas fa-copy"></i>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+                    <pre class="code-content" id="cssCode"><!-- CSS code will be inserted here --></pre>
+                </div>
+                
+                <div class="code-container">
+                    <div class="code-header">
+                        <div class="code-title">JavaScript Code</div>
+                        <button class="btn btn-secondary" id="copyJs" style="padding: 5px 10px; font-size: 0.8rem;">
+                            <i class="fas fa-copy"></i>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+                    <pre class="code-content" id="jsCode"><!-- JavaScript code will be inserted here --></pre>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="closeExport">Close</button>
+                <button class="btn btn-primary" id="downloadAll">
+                    <i class="fas fa-download"></i>
+                    <span>Download All</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Advanced Modal Builder Application
+        class ModalBuilder {
+            constructor() {
+                this.currentPage = 'dashboard';
+                this.modals = [];
+                this.templates = [];
+                this.currentModal = null;
+                this.isDragging = false;
+                this.isResizing = false;
+                this.dragOffset = { x: 0, y: 0 };
+                this.modalCount = 12;
+                this.activeModals = 3;
+                this.templateCount = 8;
+                
+                this.initialize();
+                this.loadSampleData();
+            }
+            
+            initialize() {
+                // Set up event listeners
+                this.setupEventListeners();
+                
+                // Initialize UI
+                this.setupBuilderControls();
+                this.setupPreviewModal();
+                this.updateDashboardStats();
+                this.loadGallery();
+                this.loadTemplates();
+            }
+            
+            setupEventListeners() {
+                // Navigation
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const page = item.dataset.page;
+                        this.navigateTo(page);
+                    });
+                });
+                
+                // Theme selector
+                document.querySelectorAll('.theme-option').forEach(option => {
+                    option.addEventListener('click', () => {
+                        document.querySelectorAll('.theme-option').forEach(opt => opt.classList.remove('active'));
+                        option.classList.add('active');
+                        this.changeTheme(option.dataset.theme);
+                    });
+                });
+                
+                // Quick actions
+                document.querySelectorAll('.action-card').forEach(card => {
+                    card.addEventListener('click', () => {
+                        const action = card.dataset.action;
+                        this.handleQuickAction(action);
+                    });
+                });
+                
+                // Buttons
+                document.getElementById('newModalBtn').addEventListener('click', () => this.navigateTo('builder'));
+                document.getElementById('exportBtn').addEventListener('click', () => this.exportCode());
+                
+                // Builder controls
+                document.getElementById('modalTitle').addEventListener('input', () => this.updatePreview());
+                document.getElementById('modalContent').addEventListener('input', () => this.updatePreview());
+                document.getElementById('buttonText').addEventListener('input', () => this.updatePreview());
+                document.getElementById('modalSize').addEventListener('change', () => this.handleSizeChange());
+                document.getElementById('widthSlider').addEventListener('input', () => this.updateCustomSize());
+                document.getElementById('heightSlider').addEventListener('input', () => this.updateCustomSize());
+                
+                // Theme colors
+                document.querySelectorAll('.color-option').forEach(option => {
+                    option.addEventListener('click', () => {
+                        document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('active'));
+                        option.classList.add('active');
+                        this.updatePreviewTheme(option.dataset.color);
+                    });
+                });
+                
+                // Animations
+                document.querySelectorAll('.animation-option').forEach(option => {
+                    option.addEventListener('click', () => {
+                        document.querySelectorAll('.animation-option').forEach(opt => opt.classList.remove('active'));
+                        option.classList.add('active');
+                        this.updatePreviewAnimation(option.dataset.animation);
+                    });
+                });
+                
+                // Checkboxes
+                document.getElementById('draggable').addEventListener('change', () => this.updatePreview());
+                document.getElementById('resizable').addEventListener('change', () => this.updatePreview());
+                document.getElementById('showFooter').addEventListener('change', () => this.updatePreview());
+                
+                // Builder actions
+                document.getElementById('previewModal').addEventListener('click', () => this.showTestModal());
+                document.getElementById('testModal').addEventListener('click', () => this.showTestModal(true));
+                document.getElementById('resetPreview').addEventListener('click', () => this.resetPreviewPosition());
+                document.getElementById('saveTemplate').addEventListener('click', () => this.saveAsTemplate());
+                document.getElementById('exportCode').addEventListener('click', () => this.exportCode());
+                document.getElementById('createTemplate').addEventListener('click', () => this.createNewTemplate());
+                
+                // Code export modal
+                document.getElementById('closeCodeModal').addEventListener('click', () => this.hideCodeModal());
+                document.getElementById('closeExport').addEventListener('click', () => this.hideCodeModal());
+                document.getElementById('downloadAll').addEventListener('click', () => this.downloadAllCode());
+                document.getElementById('copyHtml').addEventListener('click', () => this.copyCode('html'));
+                document.getElementById('copyCss').addEventListener('click', () => this.copyCode('css'));
+                document.getElementById('copyJs').addEventListener('click', () => this.copyCode('js'));
+                
+                // Close modal on overlay click
+                document.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('modal-overlay')) {
+                        const overlay = e.target;
+                        if (overlay.id === 'testOverlay') {
+                            this.closeTestModal();
+                        } else if (overlay.id === 'codeOverlay') {
+                            this.hideCodeModal();
+                        }
+                    }
+                });
+                
+                // Close modal on ESC key
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        this.closeTestModal();
+                        this.hideCodeModal();
+                    }
+                });
+            }
+            
+            setupBuilderControls() {
+                // Initialize size slider values
+                const widthSlider = document.getElementById('widthSlider');
+                const heightSlider = document.getElementById('heightSlider');
+                const widthValue = document.getElementById('widthValue');
+                const heightValue = document.getElementById('heightValue');
+                
+                widthValue.textContent = `${widthSlider.value}px`;
+                heightValue.textContent = `${heightSlider.value}px`;
+                
+                widthSlider.addEventListener('input', () => {
+                    widthValue.textContent = `${widthSlider.value}px`;
+                });
+                
+                heightSlider.addEventListener('input', () => {
+                    heightValue.textContent = `${heightSlider.value}px`;
+                });
+            }
+            
+            setupPreviewModal() {
+                const previewModal = document.getElementById('previewModal');
+                const modalHeader = previewModal.querySelector('.modal-header');
+                const closeBtn = previewModal.querySelector('.modal-close');
+                const resizeHandle = previewModal.querySelector('.resize-handle');
+                
+                // Make modal draggable
+                modalHeader.addEventListener('mousedown', (e) => {
+                    if (e.target === closeBtn) return;
+                    
+                    this.isDragging = true;
+                    this.dragOffset.x = e.clientX - previewModal.offsetLeft;
+                    this.dragOffset.y = e.clientY - previewModal.offsetTop;
+                    
+                    previewModal.style.cursor = 'grabbing';
+                });
+                
+                document.addEventListener('mousemove', (e) => {
+                    if (!this.isDragging) return;
+                    
+                    e.preventDefault();
+                    
+                    const previewArea = document.getElementById('previewArea');
+                    const areaRect = previewArea.getBoundingClientRect();
+                    
+                    let newX = e.clientX - this.dragOffset.x - areaRect.left;
+                    let newY = e.clientY - this.dragOffset.y - areaRect.top;
+                    
+                    // Constrain within preview area
+                    newX = Math.max(0, Math.min(newX, areaRect.width - previewModal.offsetWidth));
+                    newY = Math.max(0, Math.min(newY, areaRect.height - previewModal.offsetHeight));
+                    
+                    previewModal.style.left = `${newX}px`;
+                    previewModal.style.top = `${newY}px`;
+                });
+                
+                document.addEventListener('mouseup', () => {
+                    this.isDragging = false;
+                    previewModal.style.cursor = '';
+                });
+                
+                // Make modal resizable
+                resizeHandle.addEventListener('mousedown', (e) => {
+                    e.stopPropagation();
+                    this.isResizing = true;
+                    
+                    const startWidth = previewModal.offsetWidth;
+                    const startHeight = previewModal.offsetHeight;
+                    const startX = e.clientX;
+                    const startY = e.clientY;
+                    
+                    const previewArea = document.getElementById('previewArea');
+                    const areaRect = previewArea.getBoundingClientRect();
+                    
+                    function onMouseMove(e) {
+                        const newWidth = Math.max(300, Math.min(startWidth + (e.clientX - startX), areaRect.width - previewModal.offsetLeft));
+                        const newHeight = Math.max(200, Math.min(startHeight + (e.clientY - startY), areaRect.height - previewModal.offsetTop));
+                        
+                        previewModal.style.width = `${newWidth}px`;
+                        previewModal.style.height = `${newHeight}px`;
+                    }
+                    
+                    function onMouseUp() {
+                        document.removeEventListener('mousemove', onMouseMove);
+                        document.removeEventListener('mouseup', onMouseUp);
+                        this.isResizing = false;
+                    }
+                    
+                    document.addEventListener('mousemove', onMouseMove);
+                    document.addEventListener('mouseup', onMouseUp.bind(this));
+                });
+                
+                // Close button
+                closeBtn.addEventListener('click', () => {
+                    // Reset modal position
+                    this.resetPreviewPosition();
+                });
+                
+                // Initialize modal position
+                this.resetPreviewPosition();
+            }
+            
+            resetPreviewPosition() {
+                const previewModal = document.getElementById('previewModal');
+                const previewArea = document.getElementById('previewArea');
+                
+                const areaWidth = previewArea.offsetWidth;
+                const areaHeight = previewArea.offsetHeight;
+                const modalWidth = previewModal.offsetWidth;
+                const modalHeight = previewModal.offsetHeight;
+                
+                const left = (areaWidth - modalWidth) / 2;
+                const top = (areaHeight - modalHeight) / 2;
+                
+                previewModal.style.position = 'absolute';
+                previewModal.style.left = `${left}px`;
+                previewModal.style.top = `${top}px`;
+            }
+            
+            updatePreview() {
+                const previewModal = document.getElementById('previewModal');
+                const modalTitle = document.getElementById('modalTitle').value;
+                const modalContent = document.getElementById('modalContent').value;
+                const buttonText = document.getElementById('buttonText').value;
+                const isDraggable = document.getElementById('draggable').checked;
+                const isResizable = document.getElementById('resizable').checked;
+                const showFooter = document.getElementById('showFooter').checked;
+                
+                // Update title
+                previewModal.querySelector('.modal-title').textContent = modalTitle;
+                
+                // Update content
+                const modalBody = previewModal.querySelector('.modal-body');
+                modalBody.innerHTML = '';
+                
+                // Parse line breaks in content
+                const paragraphs = modalContent.split('\n').filter(p => p.trim() !== '');
+                paragraphs.forEach(p => {
+                    const paragraph = document.createElement('p');
+                    paragraph.textContent = p;
+                    modalBody.appendChild(paragraph);
+                });
+                
+                // Update button text
+                if (showFooter) {
+                    previewModal.querySelector('.modal-footer').style.display = 'flex';
+                    previewModal.querySelector('.modal-footer .btn-primary').textContent = buttonText;
+                } else {
+                    previewModal.querySelector('.modal-footer').style.display = 'none';
+                }
+                
+                // Update draggable/resizable
+                if (isDraggable) {
+                    previewModal.classList.add('draggable');
+                } else {
+                    previewModal.classList.remove('draggable');
+                }
+                
+                if (isResizable) {
+                    previewModal.classList.add('resizable');
+                    previewModal.querySelector('.resize-handle').style.display = 'block';
+                } else {
+                    previewModal.classList.remove('resizable');
+                    previewModal.querySelector('.resize-handle').style.display = 'none';
+                }
+                
+                // Update size
+                this.updatePreviewSize();
+            }
+            
+            updatePreviewTheme(color) {
+                const previewModal = document.getElementById('previewModal');
+                
+                // Remove all theme classes
+                previewModal.classList.remove('theme-dark', 'theme-success', 'theme-warning', 'theme-danger', 'theme-glass');
+                
+                // Add selected theme class
+                if (color !== 'primary') {
+                    previewModal.classList.add(`theme-${color}`);
+                }
+                
+                // Update header color
+                const header = previewModal.querySelector('.modal-header');
+                switch (color) {
+                    case 'success':
+                        header.style.backgroundColor = '#10b981';
+                        break;
+                    case 'warning':
+                        header.style.backgroundColor = '#f59e0b';
+                        break;
+                    case 'danger':
+                        header.style.backgroundColor = '#ef4444';
+                        break;
+                    case 'dark':
+                        header.style.backgroundColor = '#374151';
+                        break;
+                    case 'glass':
+                        header.style.backgroundColor = 'rgba(99, 102, 241, 0.8)';
+                        break;
+                    default:
+                        header.style.backgroundColor = '#6366f1';
+                }
+            }
+            
+            updatePreviewAnimation(animation) {
+                const previewModal = document.getElementById('previewModal');
+                
+                // Remove all animation classes
+                previewModal.classList.remove('fade-in', 'slide-in', 'zoom-in', 'bounce-in', 'flip-in');
+                
+                // Add selected animation class
+                if (animation !== 'none') {
+                    previewModal.classList.add(animation);
+                    
+                    // Remove animation after it plays
+                    setTimeout(() => {
+                        previewModal.classList.remove(animation);
+                    }, 600);
+                }
+            }
+            
+            updatePreviewSize() {
+                const previewModal = document.getElementById('previewModal');
+                const size = document.getElementById('modalSize').value;
+                
+                // Remove all size classes
+                previewModal.classList.remove('size-small', 'size-medium', 'size-large', 'size-fullscreen');
+                
+                if (size !== 'custom') {
+                    previewModal.classList.add(`size-${size}`);
+                    
+                    // Reset custom size display
+                    if (size !== 'custom') {
+                        document.getElementById('customSizeGroup').style.display = 'none';
+                    }
+                } else {
+                    document.getElementById('customSizeGroup').style.display = 'block';
+                    this.updateCustomSize();
+                }
+                
+                // Reset position after size change
+                setTimeout(() => this.resetPreviewPosition(), 10);
+            }
+            
+            handleSizeChange() {
+                this.updatePreviewSize();
+            }
+            
+            updateCustomSize() {
+                const previewModal = document.getElementById('previewModal');
+                const width = document.getElementById('widthSlider').value;
+                const height = document.getElementById('heightSlider').value;
+                
+                previewModal.style.width = `${width}px`;
+                previewModal.style.height = `${height}px`;
+                
+                // Reset position after size change
+                setTimeout(() => this.resetPreviewPosition(), 10);
+            }
+            
+            showTestModal(fullView = false) {
+                const testOverlay = document.getElementById('testOverlay');
+                const previewModal = document.getElementById('previewModal');
+                
+                // Clone the preview modal
+                const modalClone = previewModal.cloneNode(true);
+                modalClone.id = 'testModalInstance';
+                modalClone.style.position = 'absolute';
+                modalClone.style.left = '50%';
+                modalClone.style.top = '50%';
+                modalClone.style.transform = 'translate(-50%, -50%)';
+                modalClone.style.zIndex = '1001';
+                
+                // Add close functionality
+                const closeBtn = modalClone.querySelector('.modal-close');
+                closeBtn.addEventListener('click', () => this.closeTestModal());
+                
+                // Clear and add modal to overlay
+                testOverlay.innerHTML = '';
+                testOverlay.appendChild(modalClone);
+                
+                // Show overlay
+                testOverlay.classList.add('active');
+                
+                // Add animation
+                const animation = document.querySelector('.animation-option.active').dataset.animation;
+                if (animation !== 'none') {
+                    modalClone.classList.add(animation);
+                }
+                
+                // Make it draggable if enabled
+                if (document.getElementById('draggable').checked) {
+                    this.makeModalDraggable(modalClone);
+                }
+                
+                // Make it resizable if enabled
+                if (document.getElementById('resizable').checked) {
+                    this.makeModalResizable(modalClone);
+                }
+                
+                // Update active modals count
+                this.activeModals++;
+                this.updateDashboardStats();
+            }
+            
+            closeTestModal() {
+                const testOverlay = document.getElementById('testOverlay');
+                testOverlay.classList.remove('active');
+                testOverlay.innerHTML = '';
+                
+                // Update active modals count
+                this.activeModals = Math.max(0, this.activeModals - 1);
+                this.updateDashboardStats();
+            }
+            
+            makeModalDraggable(modal) {
+                const header = modal.querySelector('.modal-header');
+                let isDragging = false;
+                let dragOffset = { x: 0, y: 0 };
+                
+                header.addEventListener('mousedown', (e) => {
+                    if (e.target.classList.contains('modal-close')) return;
+                    
+                    isDragging = true;
+                    dragOffset.x = e.clientX - modal.offsetLeft;
+                    dragOffset.y = e.clientY - modal.offsetTop;
+                    
+                    modal.style.cursor = 'grabbing';
+                });
+                
+                document.addEventListener('mousemove', (e) => {
+                    if (!isDragging) return;
+                    
+                    e.preventDefault();
+                    
+                    const overlay = document.getElementById('testOverlay');
+                    const overlayRect = overlay.getBoundingClientRect();
+                    
+                    let newX = e.clientX - dragOffset.x - overlayRect.left;
+                    let newY = e.clientY - dragOffset.y - overlayRect.top;
+                    
+                    // Constrain within overlay
+                    newX = Math.max(0, Math.min(newX, overlayRect.width - modal.offsetWidth));
+                    newY = Math.max(0, Math.min(newY, overlayRect.height - modal.offsetHeight));
+                    
+                    modal.style.left = `${newX}px`;
+                    modal.style.top = `${newY}px`;
+                    modal.style.transform = 'none';
+                });
+                
+                document.addEventListener('mouseup', () => {
+                    isDragging = false;
+                    modal.style.cursor = '';
+                });
+            }
+            
+            makeModalResizable(modal) {
+                const resizeHandle = modal.querySelector('.resize-handle');
+                
+                resizeHandle.addEventListener('mousedown', (e) => {
+                    e.stopPropagation();
+                    
+                    const startWidth = modal.offsetWidth;
+                    const startHeight = modal.offsetHeight;
+                    const startX = e.clientX;
+                    const startY = e.clientY;
+                    
+                    const overlay = document.getElementById('testOverlay');
+                    const overlayRect = overlay.getBoundingClientRect();
+                    
+                    function onMouseMove(e) {
+                        const newWidth = Math.max(300, Math.min(startWidth + (e.clientX - startX), overlayRect.width - modal.offsetLeft));
+                        const newHeight = Math.max(200, Math.min(startHeight + (e.clientY - startY), overlayRect.height - modal.offsetTop));
+                        
+                        modal.style.width = `${newWidth}px`;
+                        modal.style.height = `${newHeight}px`;
+                    }
+                    
+                    function onMouseUp() {
+                        document.removeEventListener('mousemove', onMouseMove);
+                        document.removeEventListener('mouseup', onMouseUp);
+                    }
+                    
+                    document.addEventListener('mousemove', onMouseMove);
+                    document.addEventListener('mouseup', onMouseUp);
+                });
+            }
+            
+            saveAsTemplate() {
+                const modalTitle = document.getElementById('modalTitle').value;
+                const modalContent = document.getElementById('modalContent').value;
+                const theme = document.querySelector('.color-option.active').dataset.color;
+                const animation = document.querySelector('.animation-option.active').dataset.animation;
+                const size = document.getElementById('modalSize').value;
+                const draggable = document.getElementById('draggable').checked;
+                const resizable = document.getElementById('resizable').checked;
+                
+                const template = {
+                    id: Date.now(),
+                    name: modalTitle || 'Untitled Template',
+                    title: modalTitle,
+                    content: modalContent,
+                    theme: theme,
+                    animation: animation,
+                    size: size,
+                    draggable: draggable,
+                    resizable: resizable,
+                    createdAt: new Date().toLocaleDateString()
+                };
+                
+                this.templates.push(template);
+                this.templateCount++;
+                this.updateDashboardStats();
+                this.loadTemplates();
+                
+                // Show success message
+                this.showNotification('Template saved successfully!', 'success');
+            }
+            
+            createNewTemplate() {
+                // Reset builder to defaults
+                document.getElementById('modalTitle').value = 'New Template';
+                document.getElementById('modalContent').value = 'This is a new template. Customize it as needed.';
+                document.getElementById('buttonText').value = 'Continue';
+                document.getElementById('modalSize').value = 'medium';
+                
+                // Reset theme to primary
+                document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('active'));
+                document.querySelector('.color-option[data-color="primary"]').classList.add('active');
+                
+                // Reset animation to fade-in
+                document.querySelectorAll('.animation-option').forEach(opt => opt.classList.remove('active'));
+                document.querySelector('.animation-option[data-animation="fade-in"]').classList.add('active');
+                
+                // Update preview
+                this.updatePreview();
+                this.updatePreviewTheme('primary');
+                this.updatePreviewAnimation('fade-in');
+                
+                // Navigate to builder
+                this.navigateTo('builder');
+                
+                this.showNotification('New template created. Customize it and save when ready.', 'info');
+            }
+            
+            exportCode() {
+                const modalTitle = document.getElementById('modalTitle').value;
+                const modalContent = document.getElementById('modalContent').value;
+                const buttonText = document.getElementById('buttonText').value;
+                const theme = document.querySelector('.color-option.active').dataset.color;
+                const animation = document.querySelector('.animation-option.active').dataset.animation;
+                const size = document.getElementById('modalSize').value;
+                const draggable = document.getElementById('draggable').checked;
+                const resizable = document.getElementById('resizable').checked;
+                const showFooter = document.getElementById('showFooter').checked;
+                
+                // Generate HTML code
+                const htmlCode = this.generateHtmlCode(modalTitle, modalContent, buttonText, theme, showFooter);
+                const cssCode = this.generateCssCode(theme, size, animation);
+                const jsCode = this.generateJsCode(draggable, resizable);
+                
+                // Display code in modal
+                document.getElementById('htmlCode').textContent = htmlCode;
+                document.getElementById('cssCode').textContent = cssCode;
+                document.getElementById('jsCode').textContent = jsCode;
+                
+                // Highlight syntax
+                this.highlightCode();
+                
+                // Show code modal
+                document.getElementById('codeOverlay').classList.add('active');
+            }
+            
+            generateHtmlCode(title, content, buttonText, theme, showFooter) {
+                const themeClass = theme !== 'primary' ? ` theme-${theme}` : '';
+                
+                let html = `<!-- Modal HTML Structure -->
+<div class="modal-overlay" id="customModalOverlay">
+    <div class="modal-container${themeClass}" id="customModal">
+        <div class="modal-header">
+            <div class="modal-title">${title}</div>
+            <button class="modal-close" id="closeModal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <p>${content.replace(/\n/g, '</p>\n            <p>')}</p>
+        </div>`;
+                
+                if (showFooter) {
+                    html += `
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="cancelBtn">Cancel</button>
+            <button class="btn btn-primary" id="confirmBtn">${buttonText}</button>
+        </div>`;
+                }
+                
+                html += `
+        <div class="resize-handle"></div>
+    </div>
+</div>`;
+                
+                return html;
+            }
+            
+            generateCssCode(theme, size, animation) {
+                let css = `/* Modal Base Styles */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal-container {
+    position: absolute;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+    min-width: 300px;
+    min-height: 200px;
+}
+
+.modal-header {
+    padding: 20px;
+    background-color: #6366f1;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: move;
+    user-select: none;
+}
+
+.modal-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.3s;
+}
+
+.modal-close:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+.modal-body {
+    padding: 20px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.modal-footer {
+    padding: 16px 20px;
+    background-color: #f8fafc;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.resize-handle {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 20px;
+    height: 20px;
+    cursor: nwse-resize;
+    background: linear-gradient(135deg, transparent 50%, #6366f1 50%);
+    border-radius: 0 0 12px 0;
+}
+
+/* Buttons */
+.btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s;
+}
+
+.btn-primary {
+    background-color: #6366f1;
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #4f46e5;
+}
+
+.btn-secondary {
+    background-color: #f8f9fa;
+    color: #111827;
+    border: 1px solid #e5e7eb;
+}
+
+.btn-secondary:hover {
+    background-color: #e9ecef;
+}
+
+/* Size Classes */\n`;
+                
+                if (size === 'small') {
+                    css += `.modal-container { width: 400px; }\n`;
+                } else if (size === 'medium') {
+                    css += `.modal-container { width: 600px; }\n`;
+                } else if (size === 'large') {
+                    css += `.modal-container { width: 800px; }\n`;
+                } else if (size === 'fullscreen') {
+                    css += `.modal-container { width: 90vw; height: 90vh; }\n`;
+                }
+                
+                css += `\n/* Animation Classes */\n`;
+                
+                if (animation === 'fade-in') {
+                    css += `.modal-container.fade-in {
+    animation: fadeInScale 0.3s ease;
+}
+
+@keyframes fadeInScale {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}\n`;
+                } else if (animation === 'slide-in') {
+                    css += `.modal-container.slide-in {
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateY(-100px); }
+    to { opacity: 1; transform: translateY(0); }
+}\n`;
+                } else if (animation === 'zoom-in') {
+                    css += `.modal-container.zoom-in {
+    animation: zoomIn 0.3s ease;
+}
+
+@keyframes zoomIn {
+    from { opacity: 0; transform: scale(0.5); }
+    to { opacity: 1; transform: scale(1); }
+}\n`;
+                } else if (animation === 'bounce-in') {
+                    css += `.modal-container.bounce-in {
+    animation: bounceIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes bounceIn {
+    0% { opacity: 0; transform: scale(0.3); }
+    50% { opacity: 1; transform: scale(1.05); }
+    70% { transform: scale(0.9); }
+    100% { transform: scale(1); }
+}\n`;
+                } else if (animation === 'flip-in') {
+                    css += `.modal-container.flip-in {
+    animation: flipIn 0.6s ease;
+}
+
+@keyframes flipIn {
+    0% { transform: perspective(400px) rotateY(90deg); opacity: 0; }
+    40% { transform: perspective(400px) rotateY(-10deg); }
+    70% { transform: perspective(400px) rotateY(10deg); }
+    100% { transform: perspective(400px) rotateY(0deg); opacity: 1; }
+}\n`;
+                }
+                
+                css += `\n/* Theme Variants */\n`;
+                
+                if (theme === 'success') {
+                    css += `.modal-container.theme-success {
+    border: 2px solid #10b981;
+}
+
+.modal-container.theme-success .modal-header {
+    background-color: #10b981;
+}\n`;
+                } else if (theme === 'warning') {
+                    css += `.modal-container.theme-warning {
+    border: 2px solid #f59e0b;
+}
+
+.modal-container.theme-warning .modal-header {
+    background-color: #f59e0b;
+}\n`;
+                } else if (theme === 'danger') {
+                    css += `.modal-container.theme-danger {
+    border: 2px solid #ef4444;
+}
+
+.modal-container.theme-danger .modal-header {
+    background-color: #ef4444;
+}\n`;
+                } else if (theme === 'dark') {
+                    css += `.modal-container.theme-dark {
+    background-color: #1f2937;
+    color: white;
+}
+
+.modal-container.theme-dark .modal-header {
+    background-color: #374151;
+}
+
+.modal-container.theme-dark .modal-footer {
+    background-color: #1f2937;
+    border-color: #374151;
+}\n`;
+                } else if (theme === 'glass') {
+                    css += `.modal-container.theme-glass {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.modal-container.theme-glass .modal-header {
+    background: rgba(99, 102, 241, 0.8);
+}\n`;
+                }
+                
+                return css;
+            }
+            
+            generateJsCode(draggable, resizable) {
+                let js = `// Modal JavaScript
+const modalOverlay = document.getElementById('customModalOverlay');
+const modal = document.getElementById('customModal');
+const closeBtn = document.getElementById('closeModal');
+const cancelBtn = document.getElementById('cancelBtn');
+const confirmBtn = document.getElementById('confirmBtn');
+const modalHeader = modal.querySelector('.modal-header');
+
+// Show modal function
+function showModal() {
+    modalOverlay.classList.add('active');
+}
+
+// Close modal function
+function closeModal() {
+    modalOverlay.classList.remove('active');
+}
+
+// Event listeners
+closeBtn.addEventListener('click', closeModal);
+
+if (cancelBtn) {
+    cancelBtn.addEventListener('click', closeModal);
+}
+
+if (confirmBtn) {
+    confirmBtn.addEventListener('click', function() {
+        // Add your confirmation logic here
+        console.log('Modal confirmed');
+        closeModal();
+    });
+}
+
+// Close modal when clicking on overlay
+modalOverlay.addEventListener('click', function(e) {
+    if (e.target === modalOverlay) {
+        closeModal();
+    }
+});
+
+// Close modal with ESC key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && modalOverlay.classList.contains('active')) {
+        closeModal();
+    }
+});\n`;
+                
+                if (draggable) {
+                    js += `
+// Make modal draggable
+let isDragging = false;
+let dragOffset = { x: 0, y: 0 };
+
+modalHeader.addEventListener('mousedown', function(e) {
+    if (e.target.classList.contains('modal-close')) return;
+    
+    isDragging = true;
+    dragOffset.x = e.clientX - modal.offsetLeft;
+    dragOffset.y = e.clientY - modal.offsetTop;
+    
+    modal.style.cursor = 'grabbing';
+});
+
+document.addEventListener('mousemove', function(e) {
+    if (!isDragging) return;
+    
+    e.preventDefault();
+    
+    const overlayRect = modalOverlay.getBoundingClientRect();
+    
+    let newX = e.clientX - dragOffset.x - overlayRect.left;
+    let newY = e.clientY - dragOffset.y - overlayRect.top;
+    
+    // Constrain within overlay
+    newX = Math.max(0, Math.min(newX, overlayRect.width - modal.offsetWidth));
+    newY = Math.max(0, Math.min(newY, overlayRect.height - modal.offsetHeight));
+    
+    modal.style.left = newX + 'px';
+    modal.style.top = newY + 'px';
+    modal.style.transform = 'none';
+});
+
+document.addEventListener('mouseup', function() {
+    isDragging = false;
+    modal.style.cursor = '';
+});\n`;
+                }
+                
+                if (resizable) {
+                    js += `
+// Make modal resizable
+const resizeHandle = modal.querySelector('.resize-handle');
+
+resizeHandle.addEventListener('mousedown', function(e) {
+    e.stopPropagation();
+    
+    const startWidth = modal.offsetWidth;
+    const startHeight = modal.offsetHeight;
+    const startX = e.clientX;
+    const startY = e.clientY;
+    
+    const overlayRect = modalOverlay.getBoundingClientRect();
+    
+    function onMouseMove(e) {
+        const newWidth = Math.max(300, Math.min(startWidth + (e.clientX - startX), overlayRect.width - modal.offsetLeft));
+        const newHeight = Math.max(200, Math.min(startHeight + (e.clientY - startY), overlayRect.height - modal.offsetTop));
+        
+        modal.style.width = newWidth + 'px';
+        modal.style.height = newHeight + 'px';
+    }
+    
+    function onMouseUp() {
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', onMouseUp);
+    }
+    
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
+});\n`;
+                }
+                
+                js += `
+// Initialize modal position
+modal.style.position = 'absolute';
+modal.style.left = '50%';
+modal.style.top = '50%';
+modal.style.transform = 'translate(-50%, -50%)';
+
+// Example: Show modal on button click
+// document.getElementById('showModalBtn').addEventListener('click', showModal);`;
+                
+                return js;
+            }
+            
+            highlightCode() {
+                // Simple syntax highlighting
+                const htmlCode = document.getElementById('htmlCode');
+                const cssCode = document.getElementById('cssCode');
+                const jsCode = document.getElementById('jsCode');
+                
+                // HTML highlighting
+                let html = htmlCode.textContent;
+                html = html.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                html = html.replace(/&lt;!--.*?--&gt;/g, '<span class="code-comment">$&</span>');
+                html = html.replace(/&lt;\/?(\w+)/g, '<span class="code-tag">&lt;$1</span>');
+                html = html.replace(/&lt;/g, '<span class="code-tag">&lt;</span>');
+                html = html.replace(/&gt;/g, '<span class="code-tag">&gt;</span>');
+                htmlCode.innerHTML = html;
+                
+                // CSS highlighting
+                let css = cssCode.textContent;
+                css = css.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                css = css.replace(/(\/\*[\s\S]*?\*\/)/g, '<span class="code-comment">$1</span>');
+                css = css.replace(/([@\.#]?[\w-]+)(?=\s*{)/g, '<span class="code-function">$1</span>');
+                css = css.replace(/(:[\w-]+)\s*:/g, '<span class="code-keyword">$1</span>:');
+                css = css.replace(/:\s*([^;]+);/g, ': <span class="code-string">$1</span>;');
+                cssCode.innerHTML = css;
+                
+                // JS highlighting
+                let js = jsCode.textContent;
+                js = js.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                js = js.replace(/(\/\/.*)/g, '<span class="code-comment">$1</span>');
+                js = js.replace(/(\/\*[\s\S]*?\*\/)/g, '<span class="code-comment">$1</span>');
+                js = js.replace(/\b(const|let|var|function|if|else|for|while|return|new|class|extends)\b/g, '<span class="code-keyword">$1</span>');
+                js = js.replace(/(".*?"|'.*?')/g, '<span class="code-string">$1</span>');
+                js = js.replace(/\b(document|console|window|alert|prompt|confirm)\b/g, '<span class="code-function">$1</span>');
+                jsCode.innerHTML = js;
+            }
+            
+            copyCode(type) {
+                let codeElement;
+                let buttonId;
+                
+                switch (type) {
+                    case 'html':
+                        codeElement = document.getElementById('htmlCode');
+                        buttonId = 'copyHtml';
+                        break;
+                    case 'css':
+                        codeElement = document.getElementById('cssCode');
+                        buttonId = 'copyCss';
+                        break;
+                    case 'js':
+                        codeElement = document.getElementById('jsCode');
+                        buttonId = 'copyJs';
+                        break;
+                }
+                
+                // Get the original text (without HTML tags)
+                const text = codeElement.textContent;
+                
+                // Copy to clipboard
+                navigator.clipboard.writeText(text).then(() => {
+                    const button = document.getElementById(buttonId);
+                    const originalText = button.querySelector('span').textContent;
+                    
+                    button.querySelector('span').textContent = 'Copied!';
+                    button.style.backgroundColor = '#10b981';
+                    
+                    setTimeout(() => {
+                        button.querySelector('span').textContent = originalText;
+                        button.style.backgroundColor = '';
+                    }, 2000);
+                });
+            }
+            
+            downloadAllCode() {
+                const htmlCode = document.getElementById('htmlCode').textContent;
+                const cssCode = document.getElementById('cssCode').textContent;
+                const jsCode = document.getElementById('jsCode').textContent;
+                
+                // Create a zip file with all code
+                const modalTitle = document.getElementById('modalTitle').value || 'modal';
+                const fileName = `${modalTitle.toLowerCase().replace(/\s+/g, '-')}-modal`;
+                
+                // Create download for HTML
+                this.downloadFile(`${fileName}.html`, htmlCode);
+                
+                // Create download for CSS
+                this.downloadFile(`${fileName}.css`, cssCode);
+                
+                // Create download for JS
+                this.downloadFile(`${fileName}.js`, jsCode);
+                
+                this.showNotification('All files downloaded successfully!', 'success');
+            }
+            
+            downloadFile(filename, content) {
+                const element = document.createElement('a');
+                element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(content));
+                element.setAttribute('download', filename);
+                element.style.display = 'none';
+                document.body.appendChild(element);
+                element.click();
+                document.body.removeChild(element);
+            }
+            
+            hideCodeModal() {
+                document.getElementById('codeOverlay').classList.remove('active');
+            }
+            
+            navigateTo(page) {
+                // Update active nav item
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.remove('active');
+                    if (item.dataset.page === page) {
+                        item.classList.add('active');
+                    }
+                });
+                
+                // Hide all pages
+                document.querySelectorAll('.page').forEach(pageElement => {
+                    pageElement.classList.remove('active');
+                });
+                
+                // Show target page
+                document.getElementById(`${page}Page`).classList.add('active');
+                
+                // Update page title
+                const pageTitles = {
+                    dashboard: 'Dashboard',
+                    builder: 'Modal Builder',
+                    gallery: 'Modal Gallery',
+                    templates: 'Templates',
+                    settings: 'Settings'
+                };
+                
+                document.getElementById('pageTitle').textContent = pageTitles[page];
+                this.currentPage = page;
+            }
+            
+            handleQuickAction(action) {
+                switch (action) {
+                    case 'builder':
+                        this.navigateTo('builder');
+                        break;
+                    case 'gallery':
+                        this.navigateTo('gallery');
+                        break;
+                    case 'templates':
+                        this.navigateTo('templates');
+                        break;
+                    case 'export':
+                        this.exportCode();
+                        break;
+                }
+            }
+            
+            changeTheme(theme) {
+                const root = document.documentElement;
+                
+                switch (theme) {
+                    case 'green':
+                        root.style.setProperty('--primary-color', '#10b981');
+                        root.style.setProperty('--primary-dark', '#0da271');
+                        break;
+                    case 'orange':
+                        root.style.setProperty('--primary-color', '#f59e0b');
+                        root.style.setProperty('--primary-dark', '#d97706');
+                        break;
+                    case 'red':
+                        root.style.setProperty('--primary-color', '#ef4444');
+                        root.style.setProperty('--primary-dark', '#dc2626');
+                        break;
+                    case 'purple':
+                        root.style.setProperty('--primary-color', '#8b5cf6');
+                        root.style.setProperty('--primary-dark', '#7c3aed');
+                        break;
+                    case 'cyan':
+                        root.style.setProperty('--primary-color', '#06b6d4');
+                        root.style.setProperty('--primary-dark', '#0891b2');
+                        break;
+                    default:
+                        root.style.setProperty('--primary-color', '#6366f1');
+                        root.style.setProperty('--primary-dark', '#4f46e5');
+                }
+            }
+            
+            loadSampleData() {
+                // Sample modals for gallery
+                this.modals = [
+                    {
+                        id: 1,
+                        name: 'Welcome Modal',
+                        type: 'info',
+                        theme: 'primary',
+                        animation: 'fade-in',
+                        size: 'medium',
+                        draggable: true,
+                        resizable: true,
+                        createdAt: '2024-01-15'
+                    },
+                    {
+                        id: 2,
+                        name: 'Success Alert',
+                        type: 'success',
+                        theme: 'success',
+                        animation: 'slide-in',
+                        size: 'small',
+                        draggable: false,
+                        resizable: false,
+                        createdAt: '2024-01-14'
+                    },
+                    {
+                        id: 3,
+                        name: 'Warning Dialog',
+                        type: 'warning',
+                        theme: 'warning',
+                        animation: 'bounce-in',
+                        size: 'medium',
+                        draggable: true,
+                        resizable: false,
+                        createdAt: '2024-01-13'
+                    },
+                    {
+                        id: 4,
+                        name: 'Error Message',
+                        type: 'error',
+                        theme: 'danger',
+                        animation: 'zoom-in',
+                        size: 'small',
+                        draggable: false,
+                        resizable: true,
+                        createdAt: '2024-01-12'
+                    },
+                    {
+                        id: 5,
+                        name: 'Dark Theme Modal',
+                        type: 'info',
+                        theme: 'dark',
+                        animation: 'flip-in',
+                        size: 'large',
+                        draggable: true,
+                        resizable: true,
+                        createdAt: '2024-01-11'
+                    },
+                    {
+                        id: 6,
+                        name: 'Glass Effect Modal',
+                        type: 'info',
+                        theme: 'glass',
+                        animation: 'fade-in',
+                        size: 'medium',
+                        draggable: true,
+                        resizable: false,
+                        createdAt: '2024-01-10'
+                    }
+                ];
+                
+                // Sample templates
+                this.templates = [
+                    {
+                        id: 1,
+                        name: 'Login Modal',
+                        title: 'Login Required',
+                        content: 'Please login to continue.\nEnter your credentials below.',
+                        theme: 'primary',
+                        animation: 'slide-in',
+                        size: 'small',
+                        draggable: false,
+                        resizable: false,
+                        createdAt: '2024-01-15'
+                    },
+                    {
+                        id: 2,
+                        name: 'Confirmation Dialog',
+                        title: 'Confirm Action',
+                        content: 'Are you sure you want to proceed?\nThis action cannot be undone.',
+                        theme: 'warning',
+                        animation: 'bounce-in',
+                        size: 'small',
+                        draggable: false,
+                        resizable: false,
+                        createdAt: '2024-01-14'
+                    },
+                    {
+                        id: 3,
+                        name: 'Success Notification',
+                        title: 'Success!',
+                        content: 'Your action was completed successfully.',
+                        theme: 'success',
+                        animation: 'fade-in',
+                        size: 'small',
+                        draggable: true,
+                        resizable: false,
+                        createdAt: '2024-01-13'
+                    }
+                ];
+            }
+            
+            loadGallery() {
+                const gallery = document.getElementById('modalGallery');
+                gallery.innerHTML = '';
+                
+                this.modals.forEach(modal => {
+                    const modalCard = this.createModalCard(modal);
+                    gallery.appendChild(modalCard);
+                });
+            }
+            
+            loadTemplates() {
+                const templatesGrid = document.getElementById('templatesGrid');
+                templatesGrid.innerHTML = '';
+                
+                this.templates.forEach(template => {
+                    const templateCard = this.createTemplateCard(template);
+                    templatesGrid.appendChild(templateCard);
+                });
+            }
+            
+            createModalCard(modal) {
+                const card = document.createElement('div');
+                card.className = 'modal-card';
+                
+                const badgeClass = modal.type === 'success' ? 'badge-success' : 
+                                 modal.type === 'warning' ? 'badge-warning' :
+                                 modal.type === 'error' ? 'badge-danger' : '';
+                
+                const badgeText = modal.type === 'success' ? 'Success' :
+                                modal.type === 'warning' ? 'Warning' :
+                                modal.type === 'error' ? 'Error' : 'Info';
+                
+                card.innerHTML = `
+                    <div class="modal-card-header">
+                        <div class="modal-card-title">${modal.name}</div>
+                        <span class="modal-badge ${badgeClass}">${badgeText}</span>
+                    </div>
+                    <div class="modal-card-preview">
+                        <div class="modal-card-preview-content" style="background-color: ${this.getThemeColor(modal.theme)}; color: ${modal.theme === 'dark' ? 'white' : 'inherit'};">
+                            <div style="font-weight: 600; margin-bottom: 8px;">${modal.name}</div>
+                            <div style="font-size: 0.9rem;">Preview of modal content</div>
+                        </div>
+                    </div>
+                    <div class="modal-card-footer">
+                        <div>
+                            <i class="fas fa-palette" style="margin-right: 5px;"></i>
+                            <span>${modal.theme.charAt(0).toUpperCase() + modal.theme.slice(1)}</span>
+                        </div>
+                        <div>
+                            <i class="fas fa-expand-alt" style="margin-right: 5px;"></i>
+                            <span>${modal.size}</span>
+                        </div>
+                    </div>
+                `;
+                
+                card.addEventListener('click', () => {
+                    this.loadTemplateIntoBuilder(modal);
+                    this.navigateTo('builder');
+                });
+                
+                return card;
+            }
+            
+            createTemplateCard(template) {
+                const card = document.createElement('div');
+                card.className = 'modal-card';
+                
+                card.innerHTML = `
+                    <div class="modal-card-header">
+                        <div class="modal-card-title">${template.name}</div>
+                        <i class="fas fa-star" style="color: #f59e0b;"></i>
+                    </div>
+                    <div class="modal-card-preview">
+                        <div class="modal-card-preview-content">
+                            <div style="font-weight: 600; margin-bottom: 5px; font-size: 1rem;">${template.title}</div>
+                            <div style="font-size: 0.85rem; color: #666;">${template.content.substring(0, 60)}...</div>
+                        </div>
+                    </div>
+                    <div class="modal-card-footer">
+                        <div>
+                            <i class="fas fa-calendar" style="margin-right: 5px;"></i>
+                            <span>${template.createdAt}</span>
+                        </div>
+                        <div>
+                            <i class="fas fa-play-circle" style="margin-right: 5px;"></i>
+                            <span>${template.animation}</span>
+                        </div>
+                    </div>
+                `;
+                
+                card.addEventListener('click', () => {
+                    this.loadTemplateIntoBuilder(template);
+                    this.navigateTo('builder');
+                });
+                
+                return card;
+            }
+            
+            getThemeColor(theme) {
+                switch (theme) {
+                    case 'success': return '#10b981';
+                    case 'warning': return '#f59e0b';
+                    case 'danger': return '#ef4444';
+                    case 'dark': return '#1f2937';
+                    case 'glass': return 'rgba(255, 255, 255, 0.8)';
+                    default: return '#6366f1';
+                }
+            }
+            
+            loadTemplateIntoBuilder(template) {
+                // Load template data into builder controls
+                document.getElementById('modalTitle').value = template.title || template.name;
+                document.getElementById('modalContent').value = template.content || '';
+                document.getElementById('modalSize').value = template.size || 'medium';
+                
+                // Set theme
+                document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('active'));
+                const themeOption = document.querySelector(`.color-option[data-color="${template.theme}"]`);
+                if (themeOption) {
+                    themeOption.classList.add('active');
+                }
+                
+                // Set animation
+                document.querySelectorAll('.animation-option').forEach(opt => opt.classList.remove('active'));
+                const animationOption = document.querySelector(`.animation-option[data-animation="${template.animation}"]`);
+                if (animationOption) {
+                    animationOption.classList.add('active');
+                }
+                
+                // Set checkboxes
+                document.getElementById('draggable').checked = template.draggable || false;
+                document.getElementById('resizable').checked = template.resizable || false;
+                document.getElementById('showFooter').checked = true;
+                
+                // Update preview
+                this.updatePreview();
+                this.updatePreviewTheme(template.theme);
+                this.updatePreviewAnimation(template.animation);
+                
+                this.showNotification(`Template "${template.name}" loaded`, 'success');
+            }
+            
+            updateDashboardStats() {
+                document.getElementById('totalModals').textContent = this.modalCount;
+                document.getElementById('activeModals').textContent = this.activeModals;
+                document.getElementById('templatesCount').textContent = this.templateCount;
+                document.getElementById('animationsCount').textContent = 6; // Fixed animation count
+            }
+            
+            showNotification(message, type = 'info') {
+                // Create notification element
+                const notification = document.createElement('div');
+                notification.className = 'notification';
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background-color: white;
+                    border-radius: 8px;
+                    padding: 16px 20px;
+                    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+                    border-left: 4px solid #6366f1;
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    z-index: 10000;
+                    max-width: 350px;
+                    animation: slideInRight 0.3s ease;
+                `;
+                
+                let icon = 'fas fa-info-circle';
+                let borderColor = '#6366f1';
+                
+                if (type === 'success') {
+                    icon = 'fas fa-check-circle';
+                    borderColor = '#10b981';
+                } else if (type === 'error') {
+                    icon = 'fas fa-exclamation-circle';
+                    borderColor = '#ef4444';
+                } else if (type === 'warning') {
+                    icon = 'fas fa-exclamation-triangle';
+                    borderColor = '#f59e0b';
+                }
+                
+                notification.style.borderLeftColor = borderColor;
+                
+                notification.innerHTML = `
+                    <div style="font-size: 1.2rem; color: ${borderColor};">
+                        <i class="${icon}"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 4px;">${type.charAt(0).toUpperCase() + type.slice(1)}</div>
+                        <div style="font-size: 0.9rem;">${message}</div>
+                    </div>
+                    <button class="notification-close" style="background: none; border: none; font-size: 1.2rem; color: #6b7280; cursor: pointer; margin-left: auto;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                // Close button
+                notification.querySelector('.notification-close').addEventListener('click', () => {
+                    notification.remove();
+                });
+                
+                // Auto-remove after 4 seconds
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.style.animation = 'slideOutRight 0.3s ease';
+                        setTimeout(() => {
+                            if (notification.parentNode) {
+                                notification.remove();
+                            }
+                        }, 300);
+                    }
+                }, 4000);
+                
+                // Add CSS for animations
+                if (!document.getElementById('notification-animations')) {
+                    const style = document.createElement('style');
+                    style.id = 'notification-animations';
+                    style.textContent = `
+                        @keyframes slideInRight {
+                            from { transform: translateX(100%); opacity: 0; }
+                            to { transform: translateX(0); opacity: 1; }
+                        }
+                        @keyframes slideOutRight {
+                            from { transform: translateX(0); opacity: 1; }
+                            to { transform: translateX(100%); opacity: 0; }
+                        }
+                    `;
+                    document.head.appendChild(style);
+                }
+            }
+        }
+
+        // Initialize the Modal Builder application
+        const modalBuilder = new ModalBuilder();
+    </script>
+</body>
+</html>
